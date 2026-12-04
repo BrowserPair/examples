@@ -46,7 +46,7 @@ try {
     if (command === 'cancel' || command === 'observe') {
       path += '/' + command;
       method = 'POST';
-      body = command === 'observe' ? { mode: 'lite', scope: 'full-page' } : {};
+      body = command === 'observe' ? { mode: 'lite', scope: 'full-page' } : { tabs: 'keep' };
     }
   } else {
     throw new Error('Use: node rest.mjs list|create|state|observe|cancel [--dry-run]');

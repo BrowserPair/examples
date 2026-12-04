@@ -41,7 +41,7 @@ node rest.mjs create --dry-run
 node rest.mjs create
 ```
 
-The create command only starts a bounded task to read example.com's title; it does not implement the subsequent agent action loop. It may consume a task credit. Use a fresh idempotency key for a new task; reuse the same key with the identical request if a creation response was lost.
+The create command only starts a bounded task to read example.com's title; it does not implement the subsequent agent action loop. One accepted browser task uses one task credit. Use a fresh idempotency key for a new task; reuse the same key with the identical request if a creation response was lost.
 
 Inspect or cancel using the task ID returned by the service:
 
@@ -78,7 +78,11 @@ The external agent should:
 3. Read current task state and observations.
 4. Perform a bounded next step from the current page evidence. If a repeatable workflow warrants it, optionally search or read an available Skill; normal tasks require no Skill lookup.
 5. Pause for required user input and resolve uncertain effects from fresh page evidence; never repeat uncertain steps automatically.
-6. Verify the outcome, then finish or report blocked. The retired Decision Model subgoal tool is not offered by the current MCP surface.
+6. Verify the outcome, then finish or report blocked. Use the tools advertised for your connection; never invent an action.
+
+If a task cannot safely continue, stop it rather than replaying an uncertain action. Cancellation does not undo website changes or prove whether an uncertain action executed. Task-created tabs stay open by default; keeping tabs is useful for manual review. A user-owned tab is never closed by task cleanup. The REST starter explicitly sends `tabs: keep` when cancelling.
+
+A task credit is consumed when the browser accepts a new task. Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
 
 ## Verification and limitations
 
