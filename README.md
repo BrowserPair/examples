@@ -15,7 +15,7 @@ These examples use the [published REST contract](https://docs.browserpair.com/re
 ## Prerequisites
 
 - Pair the [Chrome extension](https://chromewebstore.google.com/detail/agdomhjeahcbelohnmjmbldeldclnoof) in the [BrowserPair app](https://app.browserpair.com/).
-- For the REST starter, create an agent key scoped to the intended browser. ChatGPT's published plugin and other supported OAuth connections do not need a copied agent key. Both permission modes allow every website/tool; initial domains describe the task, not a key allow list.
+- For the REST starter, create an agent key scoped to the intended browser. ChatGPT's published plugin and other supported OAuth connections do not need a copied agent key. Neither mode imposes a BrowserPair website allowlist or a mode-specific capability list. Actual MCP tools depend on the connection; Chrome protected pages, host permissions, managed policy, browser scope and task intent still apply. Initial domains describe the task.
 - Install Node.js 20 or later for the REST starter.
 
 Keep the agent key in your local environment. Never commit it, put it in a URL or paste it into an Issue. Your browser-device credential is different from an agent key.
@@ -94,7 +94,7 @@ Do not use these examples to bypass user approval or expand task authority. Cont
 
 ## MCP request shapes
 
-Call `tools/list` first: OAuth apps receive named actions; agent keys receive lifecycle tools, WebMCP tools and `task_respond`. `task_user_step` is managed-model only. For example, the `tools/call` parameters to create a task are:
+Call `tools/list` first: OAuth apps receive named actions; agent keys receive lifecycle tools and `task_respond`, with WebMCP tools where offered. ChatGPT does not expose WebMCP pass-through or the batch tool. The individually named `task_user_step` is managed-model only. For example, the `tools/call` parameters to create a task are:
 
 ```json
 {"name":"browser_run","arguments":{"browser_id":"brw_example","goal":"Read example.com's heading","allowed_domains":["example.com"],"idempotency_key":"example-heading-001","max_side_effects":0}}
@@ -126,4 +126,6 @@ Generations above are illustrative; replace them with current state. Full-docume
 
 REST responses use `interactionGeneration`, and `/respond` takes `{"interactionGeneration":4,"action":{"kind":"done","summary":"Read heading","expectedOutcome":{"criteria":[{"kind":"text_contains","value":"Example Domain"}]}}}`. OAuth uses `task_done` with the same action fields plus `task_id` and `interaction_generation`; agent keys wrap `kind: done` in `task_respond`.
 
-Reuse an explicit MCP `idempotency_key` only for identical creation retries; request IDs alone do not deduplicate tasks. Every task holds all capabilities. Standard asks only before payments/purchases, sign-in and account/security changes, deleting, sending/publishing and passwords/secrets. Uploads and downloads are enabled by default under separate account file controls, and selecting a local file remains a user action. Developer adds no mode confirmations; immutable task confirmations, Chrome host access and manual inputs still apply. Resolve uncertain effects from fresh observations and never replay them.
+Reuse an explicit MCP `idempotency_key` only for identical creation retries; request IDs alone do not deduplicate tasks. Capability hints are not per-tool permission switches. Standard asks only before payments/purchases, sign-in and account/security changes, deleting, sending/publishing and passwords/secrets. Uploads and downloads are enabled by default under separate account file controls, and selecting a local file remains a user action. Developer adds no mode confirmations; immutable task confirmations, Chrome host access and manual inputs still apply. Resolve uncertain effects from fresh observations and never replay them.
+
+External MCP and REST observation APIs do not disclose protected categories, even in Developer mode. Complete required sensitive user steps in Chrome. See [Sensitive access](https://docs.browserpair.com/sensitive-access).
