@@ -42,7 +42,7 @@ node rest.mjs create --dry-run
 node rest.mjs create
 ```
 
-The create command starts a bounded task to read example.com’s visible heading. It does not complete the task by itself. A task can already have an initial page after acceptance (the single-host MCP flow may open it), so inspect current state before sending a navigation. The example uses a zero side-effect budget: navigation and read-only checks are allowed, but page-changing input such as clicks, fills, select and key presses are not. One accepted browser task uses one task credit. Use a fresh idempotency key for a new task; reuse the same key with the identical request only if a creation response was lost.
+The create command starts a bounded task to read example.com’s visible heading. It does not complete the task by itself. A task can already have an initial page after acceptance (the single-host MCP flow may open it), so inspect current state before sending a navigation. The example uses a zero side-effect budget: navigation and read-only checks are allowed, but page-changing input such as clicks, fills, select and key presses are not. One accepted browser task normally costs one credit; a task cancelled or blocked before any page action does not consume a monthly credit (see the [changelog](https://browserpair.com/changelog/)). Use a fresh idempotency key for a new task; reuse the same key with the identical request only if a creation response was lost.
 
 Inspect using the task ID returned by the service:
 
@@ -115,7 +115,7 @@ The external agent should:
 
 If a task cannot safely continue, stop it rather than replaying an uncertain action. Cancellation does not undo website changes or prove whether an uncertain action executed. Task-created tabs stay open by default; keeping tabs is useful for manual review. A user-owned tab is never closed by task cleanup. The REST starter explicitly sends `tabs: keep` when cancelling.
 
-A task credit is consumed when the browser accepts a new task. Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
+A new task normally costs one credit when accepted by the browser. Tasks cancelled or blocked before any page action occurs do not consume a monthly credit (see the [changelog](https://browserpair.com/changelog/)). Use the same idempotency key and identical request after a lost creation response. Individual browser actions are not separately charged by BrowserPair. Check [pricing](https://browserpair.com/pricing/) and account usage before starting a new task.
 
 ## Verification and limitations
 
